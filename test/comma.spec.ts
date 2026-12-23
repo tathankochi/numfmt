@@ -141,3 +141,26 @@ test('Digits after the decimals cancel the scale', () => {
   expect(format('0,.0"x"0', 1234.5)).toBe('1234.5x0');
   expect(format('0,.0,0x0', 1234567.89)).toBe('1234567.89x0');
 });
+
+test('Every percent multiplies by 100', () => {
+  expect(format('0%%', 0.0125)).toBe('125%%');
+  expect(format('%0%', 0.0125)).toBe('%125%');
+  expect(format('0.0%%%', 0.0125)).toBe('12500.0%%%');
+  expect(format('0%" x "%', 0.0125)).toBe('125% x %');
+  expect(format('0,%%', 12345)).toBe('123450%%');
+  expect(format('0%%;-0%', -0.0125)).toBe('-1%');
+  // only operators count
+  expect(format('0%\\%', 0.0125)).toBe('1%%');
+  expect(format('0"%"%', 0.0125)).toBe('1%%');
+});
+
+test('Comma scales on both sides of the decimal point add up', () => {
+  expect(format('#,##0,.0,', 57459)).toBe('0.1');
+  expect(format('0,.000,', 57459)).toBe('0.057');
+  expect(format('#,##0,,.00,,', 57459123456)).toBe('0.06');
+  expect(format('0,.0,%', 57459)).toBe('5.7%');
+  // one side only is unchanged
+  expect(format('#,##0,.0', 57459)).toBe('57.5');
+  expect(format('0.0,', 57459)).toBe('57.5');
+  expect(format('0,.0,E+0', 57459)).toBe('5.7E+4');
+});

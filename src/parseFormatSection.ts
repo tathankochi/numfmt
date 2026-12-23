@@ -59,8 +59,10 @@ export function parseFormatSection (inputTokens: Token[]) {
   let partOver = false;
   let patternSource = '';
   let haveSlash = false;
-  // a percent and a thousands scale combine: "0.0,%" is value / 1000 * 100
+  // percents and thousands scales all combine: "0.0,%" is value / 1000 * 100,
+  // "0%%" is value * 100 * 100, and "0,.0," is value / 1000 / 1000
   let commaScales = 0;
+  let percentScales = 0;
 
   const getPattern = (p: SectionType) => {
     if (p === T_TYPE_DEN) {
@@ -141,8 +143,7 @@ export function parseFormatSection (inputTokens: Token[]) {
       add(',', outputTokens);
     }
     else if (type === TOKEN_SCALE) {
-      commaScales = token.raw.length;
-      part.scale = part.percent ? 100 / 1000 ** commaScales : 0.001 ** commaScales;
+      commaScales += token.raw.length;
     }
     else if (type === TOKEN_GROUP) {
       if (
@@ -376,7 +377,7 @@ export function parseFormatSection (inputTokens: Token[]) {
     }
     // percentage
     else if (type === TOKEN_PERCENT) {
-      part.scale = 100 / 1000 ** commaScales;
+      percentScales++;
       part.percent = true;
       add('%', outputTokens);
     }
@@ -553,10 +554,8 @@ export function parseFormatSection (inputTokens: Token[]) {
     part.int_max = Math.max(part.int_max, 4);
   }
 
-  // ignore the thousands scale in exponent patterns: "0,.0E+0"
-  if (part.exponential && commaScales) {
-    part.scale = part.percent ? 100 : 1;
-  }
+  // the thousands scale is ignored in exponent patterns: "0,.0E+0"
+  part.scale = 100 ** percentScales / (part.exponential ? 1 : 1000 ** commaScales);
 
   return part;
 }
