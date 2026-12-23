@@ -517,8 +517,8 @@ export function parseFormatSection (inputTokens: Token[]) {
     add({ type: TOKEN_GENERAL }, outputTokens);
   }
 
-  // extra whitespace rules for vulgar fractions
-  if (part.fractions) {
+  // extra whitespace rules for vulgar fractions, which are always shown if there is no integer
+  if (part.fractions && part.integer) {
     // fragment bits affect surrounding whitespace
     // if either bit is "#", the whitespace around it, and
     // the div symbol, is removed if the bit is not shown

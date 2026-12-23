@@ -169,12 +169,13 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
   if (part.fractions && typeof value === 'number') {
     have_fraction = fixed_slash || !!(value % 1);
     const _dec = Math.abs(part.integer ? value % 1 : value);
-    if (_dec) {
+    // without an integer there is always a fraction: 0 as "?/8" is "0/8"
+    if (_dec || !part.integer) {
       have_fraction = true;
       if (part.denominator && isFinite(part.denominator)) {
         denominator += part.denominator;
         numerator += roundBinary(_dec * (1 + Number.EPSILON) * part.denominator);
-        if (numerator === '0') {
+        if (part.integer && numerator === '0') {
           numerator = '';
           denominator = '';
           have_fraction = fixed_slash;
@@ -190,11 +191,6 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
           have_fraction = fixed_slash;
         }
       }
-    }
-    else if (!value && !part.integer) {
-      have_fraction = true;
-      numerator = '0';
-      denominator = '1';
     }
     // a fraction that rounds up to a whole carries into the integer
     if (part.integer && numerator && numerator === denominator) {
@@ -375,6 +371,9 @@ export function runPart (value: number | string | bigint, part: Partition, opts:
       }
       else if (tok.volatile && (typeof value !== 'number' || value >= 0)) {
         // don't emit volatile minus for positive numbers
+      }
+      else if (tok.volatile && part.fractions && !part.integer && numerator === '0') {
+        // don't emit volatile minus for a fraction that rounds to 0
       }
       else if (tok.volatile && !part.fractions && !part.exponential && (part.integer || part.dec_fractions)) {
         // minus is only shown if there is a non-zero digit present

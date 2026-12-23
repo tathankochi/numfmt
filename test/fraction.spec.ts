@@ -52,3 +52,24 @@ test('a required zero integer keeps its separator when the fraction has optional
   expect(format('0 #/#', 1.5)).toBe('1 1/2');
   expect(format('# #/#', 0.5)).toBe('1/2');
 });
+
+test('A fraction without an integer is always shown, and so is the text around it', () => {
+  // text before the numerator
+  expect(format('"qty "?/2', 5.5)).toBe('qty 11/2');
+  expect(format('"qty "?/2', -5.5)).toBe('-qty 11/2');
+  expect(format('(?/4)', 0.25)).toBe('(1/4)');
+  expect(format('"a "?/?" b"', 3)).toBe('a 3/1 b');
+  expect(format('?" "/4', 0.25)).toBe('1 /4');
+  // zero keeps a fixed denominator
+  expect(format('?/8', 0)).toBe('0/8');
+  expect(format('00/4', 0)).toBe('00/4');
+  expect(format('$?/4', 0)).toBe('$0/4');
+  // so do values that round to zero, which have no minus
+  expect(format('?/8', 0.01)).toBe('0/8');
+  expect(format('?/8', -0.01)).toBe('0/8');
+  expect(format('"qty "?/2', -0.01)).toBe('qty 0/2');
+  expect(format('?/?', -0.01)).toBe('0/1');
+  // a fraction next to an integer is still blank
+  expect(format('0 ?/8', 0.01)).toBe('0    ');
+  expect(format('# "x"?/8', 3)).toBe('3     ');
+});
