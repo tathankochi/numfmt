@@ -137,7 +137,8 @@ export function parseFormatSection (inputTokens: Token[]) {
         add(token.value, outputTokens);
       }
     }
-    else if (type === TOKEN_COMMA) {
+    // a comma after decimals is an operator in numbers but not in dates: "ss.00, yyyy"
+    else if (type === TOKEN_COMMA || (part.date && (type === TOKEN_SCALE || type === TOKEN_GROUP))) {
       add(',', outputTokens);
     }
     else if (type === TOKEN_SCALE) {

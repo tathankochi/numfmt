@@ -126,6 +126,20 @@ test('A comma next to digit literals', () => {
   // expect(format('0, 9', 1234567.89)).toBe('1234568 9');
 });
 
+test('A comma after the decimals of a time is not an operator', () => {
+  const date = 45000.52345678;
+  expect(format('hh:mm:ss.000, yyyy-mm-dd', date)).toBe('12:33:46.666, 2023-03-15');
+  expect(format('hh:mm:ss.000,yyyy', date)).toBe('12:33:46.666,2023');
+  expect(format('ss.0, .0', date)).toBe('46.7, .7');
+  expect(format('ss.,yyyy', date)).toBe('47.,2023');
+  expect(format('[ss].00, "s"', 1.52345678)).toBe('131626.67, s');
+  expect(format('mm:ss.0,;-mm:ss', date)).toBe('33:46.7,');
+  // digits still cannot be mixed with dates
+  expect(() => format('ss.0,0', date)).toThrow('Illegal format');
+  expect(() => format('yyyy 0,', date)).toThrow('Illegal format');
+  expect(() => format('0, yyyy', date)).toThrow('Illegal format');
+});
+
 test('A comma cannot group the parts of a fraction', () => {
   expect(() => format('0,0/0', '')).toThrow();
   expect(() => format('0/0,0', '')).toThrow();
